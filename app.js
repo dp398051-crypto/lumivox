@@ -16,6 +16,7 @@
 		if (label) a.textContent = label;
 	}
 	document.querySelectorAll("a[download]").forEach((a) => a.addEventListener("click", async (e) => {
+		track("download-" + a.id.replace("Download", ""));
 		if (!saver || !a._blob) return;
 		e.preventDefault();
 		try { await saver.save({ filename: a.download, data: a._blob }); }
@@ -41,7 +42,9 @@
 		return new Blob(parts, { type: "audio/mpeg" });
 	}
 
-	function showError(msg) { const e = $("err"); e.textContent = msg; e.hidden = !msg; }
+	// Visitor stats (GoatCounter, no cookies, no personal data). Events only name the tool used.
+	function track(name) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, event: true }); } catch (e) {} }
+	function showError(msg) { const e = $("err"); e.textContent = msg; e.hidden = !msg; if (msg) track("error-" + (document.querySelector('.tab[aria-selected="true"]') || {}).id); }
 	const fmtTime = (s) => { s = Math.round(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 	const baseName = (f) => f.name.replace(/\.[^.]+$/, "");
 
@@ -95,6 +98,7 @@
 		tabs.forEach((t) => { const on = t === tab; t.setAttribute("aria-selected", on); $(t.getAttribute("aria-controls")).hidden = !on; t.tabIndex = on ? 0 : -1; });
 		moveInk(tab);
 		showError("");
+		track("open-" + tab.id.replace("t-", ""));
 	}
 	document.querySelectorAll("[data-tab]").forEach((a) => a.addEventListener("click", () => selectTab($(a.dataset.tab))));
 	addEventListener("resize", () => moveInk(tabs.find((t) => t.getAttribute("aria-selected") === "true")));
@@ -237,7 +241,7 @@
 			let outBlob, ext = "mp3";
 			try { setProgress(prog, 0.99, "Saving as MP3"); outBlob = await encodeMp3(r.samples, buf.sampleRate); }
 			catch (e) { outBlob = new Blob([r.wav], { type: "audio/wav" }); ext = "wav"; }
-			setDownload($("voiceDownload"), outBlob, baseName(file) + "-lumivox." + ext, `Download clean audio (${ext.toUpperCase()}, ${(outBlob.size / 1048576).toFixed(1)} MB)`);
+			track("done-voice"); setDownload($("voiceDownload"), outBlob, baseName(file) + "-lumivox." + ext, `Download clean audio (${ext.toUpperCase()}, ${(outBlob.size / 1048576).toFixed(1)} MB)`);
 			$("voiceStats").textContent = `${fmtTime(buf.duration)} long. Loudness ${r.loudnessIn.toFixed(0)} to ${r.loudnessOut.toFixed(0)} LUFS.`;
 			$("voiceToVideo").hidden = !file.type.startsWith("video/");
 			setProgress(prog, 1, "Done. Drag the line to compare, or press play.");
@@ -390,7 +394,7 @@
 			vid.muted = true;
 			const type = (mime || "video/webm").split(";")[0];
 			const blob = new Blob(chunks, { type });
-			setDownload($("videoDownload"), blob, baseName(videoFile) + (w >= 3840 || h >= 3840 ? "-lumivox-4k" : "-lumivox") + (type === "video/mp4" ? ".mp4" : ".webm"), `Download video (${(blob.size / 1048576).toFixed(0)} MB)`);
+			track("done-video"); setDownload($("videoDownload"), blob, baseName(videoFile) + (w >= 3840 || h >= 3840 ? "-lumivox-4k" : "-lumivox") + (type === "video/mp4" ? ".mp4" : ".webm"), `Download video (${(blob.size / 1048576).toFixed(0)} MB)`);
 			setProgress(prog, 1, `Done: ${w}×${h}${cleanBuf ? " with clean voice" : ""}.`);
 			$("videoDone").hidden = false;
 		} catch (e) {
@@ -466,7 +470,7 @@
 		} catch (e) { return showError(e.message); }
 		const png = photoFile.type === "image/png";
 		upscaler().canvas.toBlob((blob) => {
-			setDownload($("photoDownload"), blob, baseName(photoFile) + "-lumivox-4k." + (png ? "png" : "jpg"), `Download 4K photo (${(blob.size / 1048576).toFixed(1)} MB)`);
+			track("done-photo"); setDownload($("photoDownload"), blob, baseName(photoFile) + "-lumivox-4k." + (png ? "png" : "jpg"), `Download 4K photo (${(blob.size / 1048576).toFixed(1)} MB)`);
 			$("photoDone").hidden = false;
 		}, png ? "image/png" : "image/jpeg", 0.96);
 	}
