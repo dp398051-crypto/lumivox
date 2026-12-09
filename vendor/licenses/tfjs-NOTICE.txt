@@ -1,0 +1,3 @@
+TensorFlow.js 4.11.0 (vendor/tf.min.js)
+Copyright Google LLC. Licensed under the Apache License, Version 2.0.
+https://github.com/tensorflow/tfjs/blob/master/LICENSE
