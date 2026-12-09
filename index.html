@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumivox: studio-clean voice and 4K video, free in your browser</title>
+<meta name="description" content="Remove background noise from camera and voice-over recordings, and upscale videos and photos to 4K. Free, no sign-up, and your files never leave your computer.">
+<meta name="theme-color" content="#0E0B1F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="aurora" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+	<a class="logo" href="#top" aria-label="Lumivox home">
+		<span class="logo-orb" aria-hidden="true"></span>lumivox
+	</a>
+	<nav class="nav-links" aria-label="Tools">
+		<a href="#studio" data-tab="t-voice">Voice</a>
+		<a href="#studio" data-tab="t-video">Video</a>
+		<a href="#studio" data-tab="t-photo">Photo</a>
+	</nav>
+	<a class="nav-cta" href="#studio">Open the studio</a>
+</header>
+
+<main id="top">
+	<section class="hero">
+		<p class="pill"><span class="dot"></span>Free forever. Nothing uploaded.</p>
+		<h1 class="headline">
+			<span class="line">Kill the</span>
+			<span class="line"><span class="glitch" data-text="noise.">noise.</span></span>
+			<span class="line soft">Keep the voice.</span>
+		</h1>
+		<p class="lede">Lumivox turns camera audio and voice-overs into clean, studio-sounding voice, and lifts your videos and photos to sharp 4K. It all runs on your own computer, inside Chrome.</p>
+		<div class="hero-ctas">
+			<a class="btn btn-glow" href="#studio">Clean my recording</a>
+			<a class="btn btn-glass" href="#studio" data-tab="t-video">Make a video 4K</a>
+		</div>
+		<div class="hero-visual" aria-hidden="true">
+			<canvas class="wave" id="heroWave"></canvas>
+			<span class="hv-label hv-l">your camera mic</span>
+			<span class="hv-label hv-r">after Lumivox</span>
+		</div>
+	</section>
+
+	<section class="features">
+		<article class="feat">
+			<div class="feat-icon i-voice" aria-hidden="true"></div>
+			<h2>Studio voice</h2>
+			<p>Fans, AC hum, traffic hiss and boxy rooms come out. Your voice comes forward and lands at YouTube loudness.</p>
+		</article>
+		<article class="feat">
+			<div class="feat-icon i-video" aria-hidden="true"></div>
+			<h2>Video to 4K</h2>
+			<p>Every frame is resized on your graphics card and sharpened edge by edge, with the clean voice put back in.</p>
+		</article>
+		<article class="feat">
+			<div class="feat-icon i-photo" aria-hidden="true"></div>
+			<h2>Photo to 4K</h2>
+			<p>An AI model trained to restore detail redraws edges, hair and texture, then hands you a true 3840-pixel photo.</p>
+		</article>
+	</section>
+
+	<section class="studio" id="studio" aria-label="Lumivox studio">
+		<div class="studio-head">
+			<h2>The studio</h2>
+			<div class="tabs" role="tablist">
+				<button role="tab" aria-selected="true" aria-controls="p-voice" id="t-voice" class="tab">Voice</button>
+				<button role="tab" aria-selected="false" aria-controls="p-video" id="t-video" class="tab">Video 4K</button>
+				<button role="tab" aria-selected="false" aria-controls="p-photo" id="t-photo" class="tab">Photo 4K</button>
+				<span class="tab-ink" aria-hidden="true"></span>
+			</div>
+		</div>
+
+		<!-- VOICE -->
+		<div class="panel" role="tabpanel" id="p-voice" aria-labelledby="t-voice">
+			<label class="drop" data-for="voice">
+				<input type="file" accept="audio/*,video/*" id="voiceFile" hidden>
+				<span class="drop-ring" aria-hidden="true"></span>
+				<span class="drop-big">Drop your recording</span>
+				<span class="drop-small">or click to choose. MP3, WAV, M4A, MP4 and MOV all work.</span>
+			</label>
+			<div class="work" id="voiceWork" hidden>
+				<p class="file-name" id="voiceName"></p>
+				<fieldset class="seg">
+					<legend>How noisy is it?</legend>
+					<label><input type="radio" name="preset" value="light"><span>A little</span></label>
+					<label><input type="radio" name="preset" value="balanced" checked><span>Some</span></label>
+					<label><input type="radio" name="preset" value="strong"><span>A lot</span></label>
+				</fieldset>
+				<button class="btn btn-glow" id="voiceGo">Clean my voice</button>
+				<div class="progress" id="voiceProg" hidden><div class="bar"><i></i></div><span class="stage"></span></div>
+				<div class="result" id="voiceResult" hidden>
+					<div class="compare" id="specCompare">
+						<canvas id="specBefore"></canvas>
+						<canvas id="specAfter"></canvas>
+						<div class="handle" tabindex="0" role="slider" aria-label="Compare before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span></span></div>
+						<b class="tag tag-l">Before</b><b class="tag tag-r">After</b>
+					</div>
+					<div class="ab">
+						<button class="play" id="playBefore">Play before</button>
+						<button class="play on" id="playAfter">Play after</button>
+						<span class="meter" id="voiceStats"></span>
+					</div>
+					<div class="actions">
+						<a class="btn btn-mint" id="voiceDownload" download>Download clean audio</a>
+						<button class="btn btn-glass" id="voiceToVideo" hidden>Put it back into my video</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- VIDEO -->
+		<div class="panel" role="tabpanel" id="p-video" aria-labelledby="t-video" hidden>
+			<label class="drop" data-for="video">
+				<input type="file" accept="video/*" id="videoFile" hidden>
+				<span class="drop-ring" aria-hidden="true"></span>
+				<span class="drop-big">Drop your video</span>
+				<span class="drop-small">or click to choose. You get a sharper 4K copy, with a clean voice if you want it.</span>
+			</label>
+			<div class="work" id="videoWork" hidden>
+				<p class="file-name" id="videoName"></p>
+				<div class="compare frame" id="vidCompare">
+					<canvas id="vidBefore"></canvas>
+					<canvas id="vidAfter"></canvas>
+					<div class="handle" tabindex="0" role="slider" aria-label="Compare before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span></span></div>
+					<b class="tag tag-l">Original</b><b class="tag tag-r">Lumivox 4K</b>
+				</div>
+				<div class="opts">
+					<label class="switch"><input type="checkbox" id="vidUpscale" checked><span>Make it 4K</span></label>
+					<label class="switch"><input type="checkbox" id="vidClean" checked><span>Clean the voice</span></label>
+					<label class="slider">Sharpness <input type="range" id="vidSharp" min="0" max="1" step="0.05" value="0.55"></label>
+				</div>
+				<p class="hint" id="vidInfo"></p>
+				<button class="btn btn-glow" id="videoGo">Make my video</button>
+				<div class="progress" id="videoProg" hidden><div class="bar"><i></i></div><span class="stage"></span></div>
+				<div class="actions" id="videoDone" hidden>
+					<a class="btn btn-mint" id="videoDownload" download>Download video</a>
+				</div>
+				<video id="vidEl" playsinline muted hidden></video>
+			</div>
+		</div>
+
+		<!-- PHOTO -->
+		<div class="panel" role="tabpanel" id="p-photo" aria-labelledby="t-photo" hidden>
+			<label class="drop" data-for="photo">
+				<input type="file" accept="image/*" id="photoFile" hidden>
+				<span class="drop-ring" aria-hidden="true"></span>
+				<span class="drop-big">Drop your photo</span>
+				<span class="drop-small">or click to choose. JPG, PNG and WEBP. An AI model redraws the fine detail and gives you a true 4K photo.</span>
+			</label>
+			<div class="work" id="photoWork" hidden>
+				<p class="file-name" id="photoName"></p>
+				<div class="compare frame" id="imgCompare">
+					<canvas id="imgBefore"></canvas>
+					<canvas id="imgAfter"></canvas>
+					<div class="handle" tabindex="0" role="slider" aria-label="Compare before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span></span></div>
+					<b class="tag tag-l">Original</b><b class="tag tag-r">AI 4K</b>
+				</div>
+				<div class="progress" id="photoProg" hidden><div class="bar"><i></i></div><span class="stage"></span></div>
+				<div class="opts" id="photoOpts" hidden>
+					<label class="slider">Extra sharpness <input type="range" id="imgSharp" min="0" max="1" step="0.05" value="0.25"></label>
+				</div>
+				<p class="hint" id="imgInfo"></p>
+				<div class="actions" id="photoDone" hidden>
+					<a class="btn btn-mint" id="photoDownload" download>Download 4K photo</a>
+				</div>
+			</div>
+		</div>
+		<p class="error" id="err" role="alert" hidden></p>
+	</section>
+
+	<section class="promise">
+		<h2>Your files never leave your computer.</h2>
+		<p>No upload, no account, no watermark and no limit. Lumivox does the work inside your Chrome tab, on your own processor and graphics card.</p>
+	</section>
+</main>
+
+<footer class="foot">
+	<span class="logo small"><span class="logo-orb" aria-hidden="true"></span>lumivox</span>
+	<p>Works best in the latest Chrome on a computer.</p>
+</footer>
+
+<script src="upscale.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
